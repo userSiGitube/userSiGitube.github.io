@@ -1,9 +1,138 @@
 <!DOCTYPE html>
-<html>
+<html lang="cs">
 <head>
-  <title>Moje stránka</title>
+<meta charset="UTF-8">
+<title>Kolo štěstí</title>
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+    background: #111;
+    color: white;
+  }
+
+  canvas {
+    margin-top: 20px;
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+</style>
 </head>
 <body>
-  <h1>Ahoj světe!</h1>
+
+<h1>🎡 Kolo štěstí</h1>
+<canvas id="wheel" width="500" height="500"></canvas>
+<br>
+<button onclick="spin()">Zatočit!</button>
+
+<script>
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+const options = [
+"Fenykl",
+"Ananas",
+"hlávka Ledového salátu",
+"Cuketa",
+"Kedlubna",
+"Jarní cibulka",
+"Květák",
+"Pórek",
+"Celer (kořenová část)",
+"Kokos",
+"Půlka melounu + lžíce",
+"Avokádo",
+"celá Okurka hadovka",
+"Perské Torshi",
+"Sklenice nakládaček",
+"Párky z plechovky",
+"Zázvor",
+"Cibule",
+"Celá hlavička česneku",
+"Červená řepa",
+"Mango rukama",
+"Brokolice",
+"Hrách i s lusky",
+"Balíček polníčku",
+"Balíček rukoly",
+"Žampiony",
+"Citrón",
+"Pomelo"
+];
+
+const colors = options.map((_, i) => `hsl(${i * 360 / options.length}, 70%, 50%)`);
+
+let startAngle = 0;
+let spinning = false;
+
+function drawWheel() {
+  const arc = Math.PI * 2 / options.length;
+
+  for (let i = 0; i < options.length; i++) {
+    const angle = startAngle + i * arc;
+
+    ctx.beginPath();
+    ctx.fillStyle = colors[i];
+    ctx.moveTo(250, 250);
+    ctx.arc(250, 250, 250, angle, angle + arc);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(250, 250);
+    ctx.rotate(angle + arc / 2);
+    ctx.fillStyle = "white";
+    ctx.font = "12px Arial";
+    ctx.fillText(options[i], 80, 5);
+    ctx.restore();
+  }
+}
+
+function spin() {
+  if (spinning) return;
+  spinning = true;
+
+  let spinAngle = Math.random() * 3000 + 2000;
+  let duration = 3000;
+  let start = null;
+
+  function animate(timestamp) {
+    if (!start) start = timestamp;
+    let progress = timestamp - start;
+
+    let easeOut = 1 - Math.pow(1 - progress / duration, 3);
+    let angle = spinAngle * easeOut;
+
+    startAngle = angle * Math.PI / 180;
+
+    ctx.clearRect(0, 0, 500, 500);
+    drawWheel();
+
+    if (progress < duration) {
+      requestAnimationFrame(animate);
+    } else {
+      spinning = false;
+      showResult();
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function showResult() {
+  const degrees = startAngle * 180 / Math.PI + 90;
+  const arc = 360 / options.length;
+  const index = Math.floor((360 - (degrees % 360)) / arc);
+
+  alert("Padlo: " + options[index]);
+}
+
+drawWheel();
+</script>
+
 </body>
 </html>
